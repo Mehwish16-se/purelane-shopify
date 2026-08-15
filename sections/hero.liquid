@@ -1,0 +1,242 @@
+{{ 'component-hero.css' | asset_url | stylesheet_tag }}
+
+<section class="hero" data-scene="1">
+  <div class="hero-grid page-width">
+
+    {%- if section.settings.show_badges -%}
+      <div class="badges glass-2" aria-label="Product promises">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'badge' -%}
+            <div class="badge" {{ block.shopify_attributes }}>
+              <span class="bi">{{ block.settings.icon }}</span>
+              <span>{{ block.settings.label }}</span>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="hero-copy">
+      <h1 class="d1 rv in">{{ section.settings.heading }}</h1>
+      <div class="rule rv rv-d1">
+        <i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+        <i></i>
+      </div>
+      {%- if section.settings.subheading != blank -%}
+        <p class="lede rv rv-d2">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+      <div class="hero-cta rv rv-d3">
+        {%- if section.settings.primary_label != blank -%}
+          <a class="btn btn-primary" href="{{ section.settings.primary_link | default: '#' }}">
+            {{ section.settings.primary_label }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_label != blank -%}
+          <a class="btn btn-ghost" href="{{ section.settings.secondary_link | default: '#' }}">{{ section.settings.secondary_label }}</a>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_badges -%}
+        <div class="badgestrip rv rv-d4">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'badge' -%}
+              <div class="glass-2" {{ block.shopify_attributes }}>
+                {{ block.settings.icon }}
+                {{ block.settings.label | strip_html }}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="hero-prod" id="heroProd-{{ section.id }}">
+      <div class="hstage" id="hstage-{{ section.id }}">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'offer_slide' -%}
+            <div class="hslide {% if forloop.first %}on{% endif %}" data-n="{{ forloop.index }}" {{ block.shopify_attributes }}>
+
+              {%- if block.settings.product_1 != blank -%}
+                <span class="hp a d1" role="img" aria-label="{{ block.settings.product_1.title | escape }}">
+                  {{ block.settings.product_1.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300,450,600' }}
+                </span>
+              {%- endif -%}
+              {%- if block.settings.product_2 != blank -%}
+                <span class="hp b d2" role="img" aria-label="{{ block.settings.product_2.title | escape }}">
+                  {{ block.settings.product_2.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300,450,600' }}
+                </span>
+              {%- endif -%}
+              {%- if block.settings.product_3 != blank -%}
+                <span class="hp c d3" role="img" aria-label="{{ block.settings.product_3.title | escape }}">
+                  {{ block.settings.product_3.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300,450,600' }}
+                </span>
+              {%- endif -%}
+
+              <div class="glass-2 ptag">
+                <span class="lbl">{{ block.settings.label }}</span>
+                <span class="val">
+                  <strong>{{ block.settings.price }}</strong>
+                  {%- if block.settings.compare_at_price != blank -%}
+                    <s>{{ block.settings.compare_at_price }}</s>
+                  {%- endif -%}
+                </span>
+                {%- if block.settings.badge_text != blank -%}
+                  <span class="cut">{{ block.settings.badge_text }}</span>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      <div class="hdots" id="hdots-{{ section.id }}">
+        {%- assign slide_count = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'offer_slide' -%}{%- assign slide_count = slide_count | plus: 1 -%}{%- endif -%}
+        {%- endfor -%}
+        {%- for i in (1..slide_count) -%}
+          <button type="button" class="{% if forloop.first %}on{% endif %}" aria-label="Show {{ i }} product{% if i > 1 %}s{% endif %}"></button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script src="{{ 'component-hero.js' | asset_url }}" defer="defer"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.initPurelaneHero) {
+      window.initPurelaneHero('{{ section.id }}');
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Hero",
+  "tag": "section",
+  "class": "shopify-section-hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Clean That Lasts"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "Primary button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "Secondary button label",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "Show trust badges",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Trust badge",
+      "settings": [
+        {
+          "type": "html",
+          "id": "icon",
+          "label": "Icon (SVG code)",
+          "default": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><circle cx=\"12\" cy=\"12\" r=\"9\"/></svg>"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Plant powered"
+        }
+      ]
+    },
+    {
+      "type": "offer_slide",
+      "name": "Offer slide",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Product 1"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Product 2 (optional)"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Product 3 (optional)"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Offer label",
+          "default": "Single bottle"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price text",
+          "default": "Rs. 200"
+        },
+        {
+          "type": "text",
+          "id": "compare_at_price",
+          "label": "Compare-at price text (optional)"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Badge text (e.g. \"33% off\")"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Hero",
+      "blocks": [
+        { "type": "badge", "settings": { "label": "Plant powered" } },
+        { "type": "badge", "settings": { "label": "Safe for kids & pets" } },
+        { "type": "badge", "settings": { "label": "Zero harsh chemicals" } },
+        { "type": "offer_slide", "settings": { "label": "Single bottle", "price": "Rs. 200", "compare_at_price": "Rs. 299", "badge_text": "33% off" } },
+        { "type": "offer_slide", "settings": { "label": "Any 2 products", "price": "Rs. 349", "compare_at_price": "Rs. 598", "badge_text": "Save Rs. 249" } },
+        { "type": "offer_slide", "settings": { "label": "Any 3 products", "price": "Rs. 499", "compare_at_price": "Rs. 897", "badge_text": "Save Rs. 398" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

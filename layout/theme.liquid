@@ -1,5 +1,6 @@
 <!doctype html>
 <html class="js" lang="{{ request.locale.iso_code }}">
+
   <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -319,6 +320,10 @@
         document.documentElement.classList.add('shopify-design-mode');
       }
     </script>
+    <!doctype html>
+{{ 'base-purelane.css' | asset_url | stylesheet_tag }}
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
@@ -401,5 +406,6 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+    <script src="{{ 'reveal.js' | asset_url }}" defer="defer"></script>
   </body>
 </html>

@@ -1,0 +1,114 @@
+{{ 'component-combos.css' | asset_url | stylesheet_tag }}
+
+<section class="sec combos-section" id="combos">
+  <div class="wrap page-width">
+    <div class="panel-head rv">
+      {%- if section.settings.kicker != blank -%}<span class="kicker">{{ section.settings.kicker }}</span>{%- endif -%}
+      <h2 class="d2" style="margin-top:12px">{{ section.settings.heading }}</h2>
+      <div class="rule"><i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+      <i></i></div>
+      {%- if section.settings.subheading != blank -%}
+        <p class="lede" style="margin:14px auto 0">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="comborail rv">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'combo' -%}
+          {%- liquid
+            assign products = block.settings.products
+            assign full_price = 0
+            for p in products
+              assign full_price = full_price | plus: p.price
+            endfor
+            assign discount_pct = block.settings.discount_percent
+            assign combo_price = full_price | times: discount_pct | divided_by: 100
+            assign combo_price = full_price | minus: combo_price
+            assign you_save = full_price | minus: combo_price
+          -%}
+          <article class="glass combo {% if block.settings.featured %}hero-combo{% endif %}" {{ block.shopify_attributes }}>
+            <div class="tray">
+              <span class="save">You save {{ you_save | money }}</span>
+              {%- if block.settings.flag_text != blank -%}<span class="flag">{{ block.settings.flag_text }}</span>{%- endif -%}
+              <div class="stack">
+                {%- for p in products -%}
+                  <span class="it">
+                    {%- if p.featured_image != blank -%}
+                      {{ p.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80,160' }}
+                    {%- endif -%}
+                    <span>{{ p.title }}</span>
+                  </span>
+                  {%- unless forloop.last -%}<span class="plus" aria-hidden="true">+</span>{%- endunless -%}
+                {%- endfor -%}
+              </div>
+            </div>
+            <div class="body">
+              <h3>{{ block.settings.combo_title }}</h3>
+              <div class="cnt">{{ products.size }} products</div>
+              {%- if block.settings.description != blank -%}<p class="inc">{{ block.settings.description }}</p>{%- endif -%}
+              <div class="prow">
+                <strong>{{ combo_price | money }}</strong>
+                <s>{{ full_price | money }}</s>
+                <em>Save {{ you_save | money }}</em>
+              </div>
+              <div class="fine">Inclusive of all taxes</div>
+              <a class="btn {% if block.settings.featured %}btn-primary{% else %}btn-ghost{% endif %}" href="{{ block.settings.link | default: '#' }}">
+                Shop bundle
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="swipecue" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+      Swipe for more combos
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Best-selling combos",
+  "tag": "section",
+  "class": "shopify-section-combos",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Pre-built to save you money" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Best selling combos" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Swipe through the boxes people order most." }
+  ],
+  "blocks": [
+    {
+      "type": "combo",
+      "name": "Combo",
+      "settings": [
+        { "type": "text", "id": "combo_title", "label": "Combo title", "default": "Kitchen essentials" },
+        { "type": "textarea", "id": "description", "label": "Description" },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products in this combo",
+          "limit": 5
+        },
+        { "type": "range", "id": "discount_percent", "min": 0, "max": 60, "step": 1, "label": "Discount %", "default": 20 },
+        { "type": "text", "id": "flag_text", "label": "Flag (e.g. \"Most popular\")" },
+        { "type": "checkbox", "id": "featured", "label": "Featured / highlighted combo", "default": false },
+        { "type": "url", "id": "link", "label": "\"Shop bundle\" link" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Best-selling combos",
+      "blocks": [
+        { "type": "combo", "settings": { "combo_title": "Kitchen essentials", "discount_percent": 44 } },
+        { "type": "combo", "settings": { "combo_title": "Complete home bundle", "featured": true, "flag_text": "Best value", "discount_percent": 46 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

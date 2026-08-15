@@ -1,0 +1,129 @@
+{{ 'component-shop-grid.css' | asset_url | stylesheet_tag }}
+
+<section class="sec shop-grid-section" id="shop">
+  <div class="wrap page-width">
+    <div class="panel-head rv">
+      {%- if section.settings.kicker != blank -%}
+        <span class="kicker">{{ section.settings.kicker }}</span>
+      {%- endif -%}
+      <h2 class="d2" style="margin-top:12px">{{ section.settings.heading }}</h2>
+      <div class="rule">
+        <i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+        <i></i>
+      </div>
+    </div>
+
+    <div class="shelf">
+      {%- liquid
+        assign collection = section.settings.collection
+        assign product_limit = section.settings.product_limit
+      -%}
+
+      {%- if collection != blank -%}
+        {%- for product in collection.products limit: product_limit -%}
+          <article class="glass card rv {% if forloop.index0 > 0 %}rv-d{{ forloop.index0 }}{% endif %}">
+            <div class="shot">
+              {%- if product.available == false -%}
+                <span class="pill pill-soldout">Sold out</span>
+              {%- elsif forloop.index == 1 -%}
+                <span class="pill">Best seller</span>
+              {%- endif -%}
+
+              {%- if product.featured_image != blank -%}
+                <a href="{{ product.url }}" class="pimg-link">
+                  {{ product.featured_image | image_url: width: 500 | image_tag: loading: 'lazy', widths: '250,375,500', alt: product.featured_image.alt | default: product.title }}
+                </a>
+              {%- else -%}
+                <a href="{{ product.url }}" class="pimg-link pimg-placeholder" aria-label="{{ product.title | escape }}">
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                </a>
+              {%- endif -%}
+            </div>
+
+            <h4><a href="{{ product.url }}">{{ product.title }}</a></h4>
+
+            {%- if section.settings.show_ratings and product.metafields.reviews.rating.value != blank -%}
+              <div class="rate">
+                <b>&#9733; {{ product.metafields.reviews.rating.value.rating }}</b>
+                &middot; {{ product.metafields.reviews.rating_count.value | default: 0 }} reviews
+              </div>
+            {%- endif -%}
+
+            <div class="pr">
+              <strong>{{ product.price | money }}</strong>
+              {%- if product.compare_at_price > product.price -%}
+                <s>{{ product.compare_at_price | money }}</s>
+                <em>{{ product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round }}% off</em>
+              {%- endif -%}
+            </div>
+
+            {%- if product.available -%}
+              <product-form>
+                {%- form 'product', product, class: 'shop-grid-form' -%}
+                  <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                  <button type="submit" class="btn btn-ghost btn-sm" {% if product.selected_or_first_available_variant.available == false %}disabled{% endif %}>
+                    Add to cart
+                  </button>
+                {%- endform -%}
+              </product-form>
+            {%- else -%}
+              <button class="btn btn-ghost btn-sm" disabled>Sold out</button>
+            {%- endif -%}
+          </article>
+        {%- else -%}
+          <p class="shop-grid-empty">{{ 'No products found in this collection.' }}</p>
+        {%- endfor -%}
+      {%- else -%}
+        <p class="shop-grid-empty">Select a collection in the section settings to display products.</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop grid",
+  "tag": "section",
+  "class": "shopify-section-shop-grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker text",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by 30,000 homes"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "label": "Number of products",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_ratings",
+      "label": "Show ratings (requires a reviews app with metafields)",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop grid"
+    }
+  ]
+}
+{% endschema %}
