@@ -56,7 +56,19 @@
       <div class="hstage" id="hstage-{{ section.id }}">
         {%- for block in section.blocks -%}
           {%- if block.type == 'offer_slide' -%}
-            <div class="hslide {% if forloop.first %}on{% endif %}" data-n="{{ forloop.index }}" {{ block.shopify_attributes }}>
+            {%- liquid
+              assign product_n = 0
+              if block.settings.product_1 != blank
+                assign product_n = product_n | plus: 1
+              endif
+              if block.settings.product_2 != blank
+                assign product_n = product_n | plus: 1
+              endif
+              if block.settings.product_3 != blank
+                assign product_n = product_n | plus: 1
+              endif
+            -%}
+            <div class="hslide {% if forloop.first %}on{% endif %}" data-n="{{ product_n }}" {{ block.shopify_attributes }}>
 
               {%- if block.settings.product_1 != blank -%}
                 <span class="hp a d1" role="img" aria-label="{{ block.settings.product_1.title | escape }}">

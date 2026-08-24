@@ -27,6 +27,17 @@ html,body{background:var(--ink) !important}
 .shopify-section{background:transparent}
 main#MainContent{background:var(--ink)}
 
+/* Force our dark background on every Purelane section specifically,
+   in case Dawn's theme editor applies its own color-scheme background
+   to individual sections and overrides the page-level background above */
+.shopify-section-hero,
+.shopify-section-shop-grid,
+.shopify-section-combos,
+.shopify-section-bundles,
+.shopify-section-reviews{
+  background-color:var(--ink) !important;
+}
+
 body{
   font-family:'Inter',system-ui,-apple-system,sans-serif;
   color:var(--paper);
